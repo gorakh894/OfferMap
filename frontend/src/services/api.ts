@@ -1,7 +1,17 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import type { ApiResponse, AuthResponse } from '../types';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+function normalizeApiBaseUrl(raw?: string): string {
+  const value = (raw || '').trim().replace(/\/+$/, '');
+  if (!value) return '/api/v1';
+  if (value.endsWith('/api/v1')) return value;
+  if (value.startsWith('http://') || value.startsWith('https://')) {
+    return `${value}/api/v1`;
+  }
+  return value;
+}
+
+const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 const ACCESS_TOKEN_KEY = 'offermap_access_token';
 const REFRESH_TOKEN_KEY = 'offermap_refresh_token';
@@ -24,7 +34,7 @@ export const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 15000,
+  timeout: 45000,
 });
 
 apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {

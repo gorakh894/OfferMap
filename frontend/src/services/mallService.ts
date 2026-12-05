@@ -1,15 +1,15 @@
-import { apiClient } from './api';
+import { apiClient, asArray } from './api';
 import type { ApiResponse, Mall, MallOffer, OfferStatus, Shop } from '../types';
 
 export const mallService = {
   async listPublicMalls(): Promise<Mall[]> {
     const res = await apiClient.get<ApiResponse<Mall[]>>('/malls');
-    return res.data.data;
+    return asArray(res.data?.data);
   },
 
   async listMyMalls(): Promise<Mall[]> {
     const res = await apiClient.get<ApiResponse<Mall[]>>('/malls/my');
-    return res.data.data;
+    return asArray(res.data?.data);
   },
 
   async getMall(id: string): Promise<Mall> {
@@ -38,7 +38,7 @@ export const mallService = {
 
   async getMallStores(mallId: string): Promise<Shop[]> {
     const res = await apiClient.get<ApiResponse<Shop[]>>(`/malls/${mallId}/shops`);
-    return res.data.data;
+    return asArray(res.data?.data);
   },
 
   async addMallStore(
@@ -60,7 +60,7 @@ export const mallService = {
 
   async getMallOffers(mallId: string): Promise<MallOffer[]> {
     const res = await apiClient.get<ApiResponse<MallOffer[]>>(`/malls/${mallId}/offers`);
-    return res.data.data;
+    return asArray(res.data?.data);
   },
 
   async createMallOffer(

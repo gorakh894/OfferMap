@@ -53,9 +53,9 @@ export function LandingPage() {
           }),
         ]);
         if (!cancelled) {
-          setCategories(cats);
-          setFeaturedOffers(featured.slice(0, 6));
-          setNearbyPreview(nearby.content);
+          setCategories(Array.isArray(cats) ? cats : []);
+          setFeaturedOffers(Array.isArray(featured) ? featured.slice(0, 6) : []);
+          setNearbyPreview(Array.isArray(nearby?.content) ? nearby.content : []);
         }
       } catch {
         // Silent graceful fallback if backend is starting
@@ -261,11 +261,19 @@ export function LandingPage() {
 
         {loading ? (
           <CardSkeletonGrid count={3} />
-        ) : (
+        ) : featuredOffers.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {featuredOffers.map((offer) => (
               <OfferCard key={offer.id} offer={offer} />
             ))}
+          </div>
+        ) : (
+          <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-600">
+            No featured deals are active right now. Browse{' '}
+            <Link to="/explore" className="text-brand-600 font-semibold hover:underline">
+              Explore Offers
+            </Link>{' '}
+            to discover upcoming store promotions.
           </div>
         )}
       </section>

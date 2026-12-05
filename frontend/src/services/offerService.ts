@@ -1,4 +1,4 @@
-import { apiClient } from './api';
+import { apiClient, asArray } from './api';
 import type { ApiResponse, Category, DiscountType, Offer, OfferStatus, PageResponse } from '../types';
 
 export interface CityAreaOption {
@@ -30,15 +30,36 @@ export interface OfferPayload {
   status?: OfferStatus;
 }
 
+const EMPTY_PAGE: PageResponse<Offer> = {
+  content: [],
+  page: 0,
+  size: 12,
+  totalElements: 0,
+  totalPages: 0,
+  last: true,
+};
+
+function asOfferPage(value: PageResponse<Offer> | null | undefined): PageResponse<Offer> {
+  if (!value || typeof value !== 'object') return EMPTY_PAGE;
+  return {
+    content: Array.isArray(value.content) ? value.content : [],
+    page: typeof value.page === 'number' ? value.page : 0,
+    size: typeof value.size === 'number' ? value.size : 12,
+    totalElements: typeof value.totalElements === 'number' ? value.totalElements : 0,
+    totalPages: typeof value.totalPages === 'number' ? value.totalPages : 0,
+    last: typeof value.last === 'boolean' ? value.last : true,
+  };
+}
+
 export const offerService = {
   async getCategories(): Promise<Category[]> {
     const res = await apiClient.get<ApiResponse<Category[]>>('/categories');
-    return res.data.data;
+    return asArray(res.data?.data);
   },
 
   async getCities(): Promise<CityInfo[]> {
     const res = await apiClient.get<ApiResponse<CityInfo[]>>('/locations/cities');
-    return res.data.data;
+    return asArray(res.data?.data);
   },
 
   async getNearbyOffers(params: {
@@ -69,7 +90,7 @@ export const offerService = {
     if (params.area && !params.area.startsWith('All ')) cleanParams.area = params.area;
 
     const res = await apiClient.get<ApiResponse<PageResponse<Offer>>>('/offers/nearby', { params: cleanParams });
-    return res.data.data;
+    return asOfferPage(res.data?.data);
   },
 
   async searchOffers(params: {
@@ -94,12 +115,12 @@ export const offerService = {
     if (params.q) cleanParams.q = params.q;
 
     const res = await apiClient.get<ApiResponse<PageResponse<Offer>>>('/offers', { params: cleanParams });
-    return res.data.data;
+    return asOfferPage(res.data?.data);
   },
 
   async getFeaturedOffers(): Promise<Offer[]> {
     const res = await apiClient.get<ApiResponse<Offer[]>>('/offers/featured');
-    return res.data.data;
+    return asArray(res.data?.data);
   },
 
   async getOffer(id: string): Promise<Offer> {
@@ -113,12 +134,12 @@ export const offerService = {
 
   async getShopOffers(shopId: string): Promise<Offer[]> {
     const res = await apiClient.get<ApiResponse<Offer[]>>(`/shops/${shopId}/offers`);
-    return res.data.data;
+    return asArray(res.data?.data);
   },
 
   async getMyOffers(): Promise<Offer[]> {
     const res = await apiClient.get<ApiResponse<Offer[]>>('/offers/my');
-    return res.data.data;
+    return asArray(res.data?.data);
   },
 
   async createOffer(shopId: string, payload: OfferPayload): Promise<Offer> {
@@ -143,7 +164,7 @@ export const offerService = {
 
   async getFavorites(): Promise<Offer[]> {
     const res = await apiClient.get<ApiResponse<Offer[]>>('/favorites');
-    return res.data.data;
+    return asArray(res.data?.data);
   },
 
   async addFavorite(offerId: string): Promise<Offer> {

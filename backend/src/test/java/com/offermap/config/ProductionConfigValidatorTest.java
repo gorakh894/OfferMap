@@ -33,19 +33,6 @@ class ProductionConfigValidatorTest {
     }
 
     @Test
-    void rejectsDevSeedDataFlagInProduction() {
-        ProductionConfigValidator validator = new ProductionConfigValidator();
-        ReflectionTestUtils.setField(validator, "jwtSecret", "a-very-strong-production-secret-key-with-32-plus-bytes");
-        ReflectionTestUtils.setField(validator, "mongoUri", "mongodb+srv://cluster.mongodb.net/offermap");
-        ReflectionTestUtils.setField(validator, "seedDevData", true);
-
-        var runner = validator.validateProductionSettings(userRepository, new BCryptPasswordEncoder(4));
-        assertThatThrownBy(() -> runner.run(null))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("app.seed.dev-data");
-    }
-
-    @Test
     void bootstrapsAdminOnlyWhenNoPlatformAdminExists() throws Exception {
         ProductionConfigValidator validator = new ProductionConfigValidator();
         ReflectionTestUtils.setField(validator, "jwtSecret", "a-very-strong-production-secret-key-with-32-plus-bytes");

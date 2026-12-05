@@ -53,7 +53,18 @@ const processQueue = (error: unknown, token: string | null) => {
 };
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const contentType = String(response.headers?.['content-type'] || '');
+    if (
+      contentType.includes('text/html') ||
+      (typeof response.data === 'string' && response.data.trimStart().startsWith('<'))
+    ) {
+      return Promise.reject(
+        new Error('API endpoint returned HTML instead of JSON. Verify VITE_API_BASE_URL is configured.')
+      );
+    }
+    return response;
+  },
   async (error: AxiosError) => {
     const originalRequest = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
     if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
@@ -114,9 +125,15 @@ export function getApiErrorMessage(err: unknown, fallback = 'Something went wron
       if (data.message) return data.message;
     }
     if (!err.response || (err.response.status >= 500 && (!data || typeof data === 'string'))) {
-      return 'Backend server is unreachable on port 8080. Ensure MongoDB and the Spring Boot backend are running.';
+      return import.meta.env.DEV
+        ? 'Backend server is unreachable. Ensure MongoDB and the Spring Boot backend are running.'
+        : 'Unable to reach the OfferMap server. Please try again shortly.';
     }
   }
   if (err instanceof Error) return err.message;
   return fallback;
+}
+
+export function asArray<T>(value: T[] | null | undefined): T[] {
+  return Array.isArray(value) ? value : [];
 }

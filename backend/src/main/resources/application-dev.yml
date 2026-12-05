@@ -4,8 +4,6 @@ server:
 app:
   mail:
     enabled: false
-  seed:
-    dev-data: ${APP_SEED_DEV_DATA:true}
 
 logging:
   level:

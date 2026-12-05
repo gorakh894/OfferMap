@@ -10,7 +10,7 @@
   - `FRONTEND_URL`
   - `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD` (rotate/unset after initial `PLATFORM_ADMIN` bootstrap)
 - Seed Safety:
-  - `app.seed.dev-data` defaults to `false`. `ProductionConfigValidator` aborts startup if `app.seed.dev-data=true` under the `prod` profile.
+  - Demo/pilot seed runner was removed; only core lookup categories are initialized by `CategorySeedInitializer`.
 
 ## 2. Database Backup & Recovery (MongoDB Atlas)
 - **Automated Backups**: Enable Atlas Continuous Cloud Backup (M10+) or scheduled daily snapshots on M0/M2/M5 before promotion to paid traffic, retaining >= 7 daily snapshots.

@@ -1,4 +1,4 @@
-import { apiClient } from './api';
+import { apiClient, asArray } from './api';
 import type { ApiResponse, Organization, Shop } from '../types';
 
 export interface ShopPayload {
@@ -43,7 +43,7 @@ export const shopService = {
 
   async getMyShops(): Promise<Shop[]> {
     const res = await apiClient.get<ApiResponse<Shop[]>>('/shops/my');
-    return res.data.data;
+    return asArray(res.data?.data);
   },
 
   async getShop(id: string): Promise<Shop> {
@@ -76,12 +76,12 @@ export const shopService = {
 
   async getMyOrganizations(): Promise<Organization[]> {
     const res = await apiClient.get<ApiResponse<Organization[]>>('/organizations/my');
-    return res.data.data;
+    return asArray(res.data?.data);
   },
 
   async getOrganizationBranches(orgId: string): Promise<Shop[]> {
     const res = await apiClient.get<ApiResponse<Shop[]>>(`/organizations/${orgId}/branches`);
-    return res.data.data;
+    return asArray(res.data?.data);
   },
 
   async createBranch(orgId: string, payload: ShopPayload & { branchCode?: string }): Promise<Shop> {
@@ -96,12 +96,12 @@ export const shopService = {
 
   async getMyBranches(): Promise<Shop[]> {
     const res = await apiClient.get<ApiResponse<Shop[]>>('/branches/my');
-    return res.data.data;
+    return asArray(res.data?.data);
   },
 
   async listBranchManagers(branchId: string): Promise<BranchStaff[]> {
     const res = await apiClient.get<ApiResponse<BranchStaff[]>>(`/branches/${branchId}/managers`);
-    return res.data.data;
+    return asArray(res.data?.data);
   },
 
   async assignBranchManager(branchId: string, email: string): Promise<BranchStaff> {

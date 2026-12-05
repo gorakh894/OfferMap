@@ -43,7 +43,10 @@ export function ExploreOffersPage() {
   const activeCity = SUPPORTED_CITIES.find((c) => c.name === location.city) || SUPPORTED_CITIES[0];
 
   useEffect(() => {
-    void offerService.getCategories().then(setCategories).catch(() => {});
+    void offerService
+      .getCategories()
+      .then((cats) => setCategories(Array.isArray(cats) ? cats : []))
+      .catch(() => {});
   }, []);
 
   const loadOffers = useCallback(async () => {
@@ -120,6 +123,17 @@ export function ExploreOffersPage() {
     if (slug) next.set('category', slug);
     else next.delete('category');
     setSearchParams(next);
+  };
+
+  const resetAllFilters = () => {
+    setRadiusKm(25);
+    setSelectedCategory('');
+    setDiscountType('');
+    setSearchInput('');
+    setAppliedQuery('');
+    setPage(0);
+    selectCityArea('Nashik', 'All Nashik');
+    setSearchParams({});
   };
 
   return (
@@ -272,7 +286,7 @@ export function ExploreOffersPage() {
           </div>
 
           {/* Category Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => handleCategoryChange('')}
@@ -312,6 +326,13 @@ export function ExploreOffersPage() {
             <CardSkeletonGrid count={6} />
           ) : error ? (
             <ErrorState message={error} onRetry={loadOffers} />
+          ) : viewMode === 'map' ? (
+            <OfferMapView
+              center={{ latitude: location.latitude, longitude: location.longitude }}
+              radiusKm={radiusKm}
+              offers={data?.content ?? []}
+              heightClass="h-[580px]"
+            />
           ) : !data || data.content.length === 0 ? (
             <EmptyState
               title="No active offers match your filters"
@@ -319,26 +340,12 @@ export function ExploreOffersPage() {
               action={
                 <button
                   type="button"
-                  onClick={() => {
-                    setRadiusKm(25);
-                    setSelectedCategory('');
-                    setDiscountType('');
-                    setSearchInput('');
-                    setAppliedQuery('');
-                    selectCityArea('Nashik', 'All Nashik');
-                  }}
+                  onClick={resetAllFilters}
                   className="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold"
                 >
                   Reset Filters (All Nashik)
                 </button>
               }
-            />
-          ) : viewMode === 'map' ? (
-            <OfferMapView
-              center={{ latitude: location.latitude, longitude: location.longitude }}
-              radiusKm={radiusKm}
-              offers={data.content}
-              heightClass="h-[580px]"
             />
           ) : (
             <>

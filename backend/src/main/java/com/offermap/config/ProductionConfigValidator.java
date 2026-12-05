@@ -38,15 +38,9 @@ public class ProductionConfigValidator {
     @Value("${app.admin.bootstrap-password:}")
     private String bootstrapAdminPassword;
 
-    @Value("${app.seed.dev-data:false}")
-    private boolean seedDevData;
-
     @Bean
     public ApplicationRunner validateProductionSettings(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         return args -> {
-            if (seedDevData) {
-                throw new IllegalStateException("Production startup aborted: app.seed.dev-data must be false in production");
-            }
             if (!StringUtils.hasText(jwtSecret)
                     || jwtSecret.contains("offermap-local-dev")
                     || jwtSecret.getBytes(StandardCharsets.UTF_8).length < 32) {

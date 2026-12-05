@@ -1,0 +1,11 @@
+spring:
+  data:
+    mongodb:
+      uri: ${MONGODB_TEST_URI:mongodb://localhost:27017/offermap_test}
+      auto-index-creation: true
+
+app:
+  mail:
+    enabled: false
+  jwt:
+    secret: offermap-test-jwt-secret-key-at-least-32-bytes-long-2026

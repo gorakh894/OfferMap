@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/dev-dist/
+frontend/.vite/
+
+# Build & Maven
+backend/target/
+*.jar
+*.war
+*.ear
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+*.pem
+*.key
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+
+# Uploads / Temp
+uploads/
+tmp/

@@ -1,0 +1,14 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+app:
+  mail:
+    enabled: false
+  seed:
+    dev-data: ${APP_SEED_DEV_DATA:true}
+
+logging:
+  level:
+    com.offermap: DEBUG
+    org.springframework.security: INFO
+    org.springframework.data.mongodb.core.MongoTemplate: INFO
